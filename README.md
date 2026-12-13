@@ -121,6 +121,7 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for th
 Embedded-Systems-For-Beginners/
 ├── README.md
 ├── CONTRIBUTING.md
+├── LICENSE
 ├── 00-prerequisites/
 ├── 01-electronics-basics/
 ├── 02-microcontroller-basics/
@@ -136,3 +137,9 @@ Embedded-Systems-For-Beginners/
 ├── 12-debugging/
 └── projects/
 ```
+
+---
+
+## 📜 License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
