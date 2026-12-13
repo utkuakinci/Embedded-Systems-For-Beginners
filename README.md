@@ -4,7 +4,7 @@ Welcome to **Embedded-Systems-For-Beginners**! This repository is a hands-on, be
 
 It starts with the basics of C and electronics and leads step by step to FreeRTOS, low-power design, and debugging real hardware. Every lesson opens with **In Simple Terms**, an everyday analogy that explains the idea before any technical detail appears.
 
-> 🚧 **Work in progress:** the lessons are currently drafts. Each one already has its topic list and its analogy; explanations, code, and exercises are being added module by module.
+> 🚧 **Work in progress:** lessons are being written module by module. Those marked **🚧 Draft** have only a topic list and an analogy so far; the others are complete.
 
 ---
 
