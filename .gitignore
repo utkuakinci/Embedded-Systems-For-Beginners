@@ -1,0 +1,35 @@
+# Editor backups and temporary files
+*~
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# Build folders (STM32CubeIDE, Make, CMake)
+Debug/
+Release/
+build/
+
+# Compiler and linker output
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# STM32CubeIDE workspace data
+# (keep .project, .cproject, and *.ioc: they are needed to open a project)
+.metadata/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local AI assistant notes (not part of the repository)
+CLAUDE.md
