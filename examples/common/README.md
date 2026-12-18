@@ -1,0 +1,11 @@
+# Shared Files
+
+Files used by every example except [03-blink-bare-metal](../03-blink-bare-metal/README.md), which keeps its own copies so that it can be read on its own.
+
+| File | Contents |
+|------|----------|
+| [startup.c](startup.c) | Vector table with all 113 entries, and `Reset_Handler`. Every handler is a **weak** alias of `Default_Handler`, so an example replaces one by defining a function with the same name |
+| [linker.ld](linker.ld) | Flash and RAM layout, the same as in 03-blink-bare-metal |
+| [common.mk](common.mk) | Build rules. An example's `Makefile` only sets `TARGET` and `SRCS`, then includes this file |
+
+How these files work is explained in [Startup Code & Linker Script](../../03-toolchain-and-setup/startup-and-linker-script.md) and [The Build Process](../../03-toolchain-and-setup/build-process.md).
