@@ -135,6 +135,7 @@ Embedded-Systems-For-Beginners/
 ├── 10-rtos/
 ├── 11-advanced/
 ├── 12-debugging/
+├── examples/          # complete code examples, built by GitHub Actions
 └── projects/
 ```
 
