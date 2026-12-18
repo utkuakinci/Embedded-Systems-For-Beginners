@@ -46,3 +46,12 @@ jobs:
             sizes=$(arm-none-eabi-size "$elf" | tail -n 1 | awk '{print "text=" $1 " data=" $2 " bss=" $3}')
             echo "::notice title=$elf::$sizes"
           done
+
+      - name: Report the toolchain and the blink vector table
+        run: |
+          elf=examples/03-blink-bare-metal/build/blink.elf
+          echo "::notice title=Compiler::$(arm-none-eabi-gcc --version | head -n 1)"
+          words=$(arm-none-eabi-objdump -s -j .isr_vector "$elf" | grep -m 1 '^ 8000000' | awk '{print $2, $3}')
+          echo "::notice title=First two vector table words (little-endian)::$words"
+          syms=$(arm-none-eabi-nm -n "$elf" | grep -E ' (Reset_Handler|Default_Handler|main|delay|_estack|_sidata)$' | tr '\n' ';')
+          echo "::notice title=Symbols::$syms"
