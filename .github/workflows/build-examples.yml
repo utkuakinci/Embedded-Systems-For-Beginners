@@ -1,0 +1,57 @@
+name: Build examples
+
+on:
+  push:
+    paths:
+      - "examples/**"
+      - ".github/workflows/build-examples.yml"
+  pull_request:
+    paths:
+      - "examples/**"
+      - ".github/workflows/build-examples.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Install the Arm GNU toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+          arm-none-eabi-gcc --version
+
+      - name: Build every example
+        run: |
+          set -e
+          for dir in examples/*/; do
+            if [ -f "$dir/Makefile" ]; then
+              echo "::group::Building $dir"
+              make -C "$dir"
+              echo "::endgroup::"
+            fi
+          done
+
+      - name: Show the vector table of the blink example
+        run: |
+          arm-none-eabi-objdump -s -j .isr_vector examples/03-blink-bare-metal/build/blink.elf
+          arm-none-eabi-nm -n examples/03-blink-bare-metal/build/blink.elf
+
+      - name: Report sizes as annotations
+        run: |
+          for elf in examples/*/build/*.elf; do
+            sizes=$(arm-none-eabi-size "$elf" | tail -n 1 | awk '{print "text=" $1 " data=" $2 " bss=" $3}')
+            echo "::notice title=$elf::$sizes"
+          done
+
+      - name: Report the toolchain and the blink vector table
+        run: |
+          elf=examples/03-blink-bare-metal/build/blink.elf
+          echo "::notice title=Compiler::$(arm-none-eabi-gcc --version | head -n 1)"
+          words=$(arm-none-eabi-objdump -s -j .isr_vector "$elf" | grep -m 1 '^ 8000000' | awk '{print $2, $3}')
+          echo "::notice title=First two vector table words (little-endian)::$words"
+          syms=$(arm-none-eabi-nm -n "$elf" | grep -E ' (Reset_Handler|Default_Handler|main|delay|_estack|_sidata)$' | tr '\n' ';')
+          echo "::notice title=Symbols::$syms"
