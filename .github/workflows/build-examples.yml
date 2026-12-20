@@ -56,18 +56,26 @@ jobs:
           syms=$(arm-none-eabi-nm -n "$elf" | grep -E ' (Reset_Handler|Default_Handler|main|delay|_estack|_sidata)$' | tr '\n' ';')
           echo "::notice title=Symbols::$syms"
 
-      - name: Check that interrupt 40 points to EXTI15_10_IRQHandler
+      - name: Check that the interrupt vectors point to the handlers
         run: |
-          elf=examples/04-button-interrupt/build/button_interrupt.elf
-          python3 - "$elf" <<'PY'
+          python3 - <<'PY'
           import subprocess, sys
-          elf = sys.argv[1]
-          out = subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".isr_vector", elf, "/dev/stdout"],
-                               capture_output=True, check=True).stdout
-          entry = int.from_bytes(out[0xE0:0xE4], "little")
-          syms = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
-          addr = next(int(l.split()[0], 16) for l in syms.splitlines() if l.endswith(" EXTI15_10_IRQHandler"))
-          print(f"::notice title=Vector 0xE0::entry=0x{entry:08X} EXTI15_10_IRQHandler=0x{addr:08X}")
-          if entry != (addr | 1):
-              sys.exit("Vector table entry 0xE0 does not point to EXTI15_10_IRQHandler")
+          # (example ELF, handler, offset in the vector table = (16 + position) * 4)
+          checks = [
+              ("examples/04-button-interrupt/build/button_interrupt.elf", "EXTI15_10_IRQHandler", 0xE0),
+              ("examples/05-timer-interrupt/build/timer_interrupt.elf", "TIM2_IRQHandler", 0xB0),
+              ("examples/05-input-capture/build/input_capture.elf", "TIM3_IRQHandler", 0xB4),
+          ]
+          failed = False
+          for elf, name, offset in checks:
+              out = subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".isr_vector", elf, "/dev/stdout"],
+                                   capture_output=True, check=True).stdout
+              entry = int.from_bytes(out[offset:offset + 4], "little")
+              syms = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
+              addr = next(int(l.split()[0], 16) for l in syms.splitlines() if l.endswith(" " + name))
+              print(f"::notice title=Vector 0x{offset:02X}::entry=0x{entry:08X} {name}=0x{addr:08X}")
+              if entry != (addr | 1):
+                  print(f"::error::Vector table entry 0x{offset:02X} does not point to {name}")
+                  failed = True
+          sys.exit(1 if failed else 0)
           PY
