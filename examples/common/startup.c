@@ -1,0 +1,108 @@
+/*
+ * Shared startup code for the STM32F446RE examples.
+ *
+ * Like examples/03-blink-bare-metal/startup.c, but with the full vector table:
+ * 16 Cortex-M entries + 97 interrupts (RM0390, Table 38).
+ *
+ * Every handler is a weak alias of Default_Handler. An example that defines a
+ * function with exactly the same name (for example EXTI15_10_IRQHandler)
+ * replaces the weak one. Add new names here when an example needs them.
+ */
+
+#include <stdint.h>
+
+extern uint32_t _estack;
+extern uint32_t _sidata;
+extern uint32_t _sdata;
+extern uint32_t _edata;
+extern uint32_t _sbss;
+extern uint32_t _ebss;
+
+int main(void);
+
+void Reset_Handler(void);
+void Default_Handler(void);
+
+#define WEAK_HANDLER(name) void name(void) __attribute__((weak, alias("Default_Handler")))
+
+/* Cortex-M exceptions */
+WEAK_HANDLER(NMI_Handler);
+WEAK_HANDLER(HardFault_Handler);
+WEAK_HANDLER(MemManage_Handler);
+WEAK_HANDLER(BusFault_Handler);
+WEAK_HANDLER(UsageFault_Handler);
+WEAK_HANDLER(SVC_Handler);
+WEAK_HANDLER(DebugMon_Handler);
+WEAK_HANDLER(PendSV_Handler);
+WEAK_HANDLER(SysTick_Handler);
+
+/* STM32F446 interrupts used in this guide (position in Table 38) */
+WEAK_HANDLER(EXTI0_IRQHandler);       /*  6 */
+WEAK_HANDLER(EXTI1_IRQHandler);       /*  7 */
+WEAK_HANDLER(EXTI2_IRQHandler);       /*  8 */
+WEAK_HANDLER(EXTI3_IRQHandler);       /*  9 */
+WEAK_HANDLER(EXTI4_IRQHandler);       /* 10 */
+WEAK_HANDLER(EXTI9_5_IRQHandler);     /* 23 */
+WEAK_HANDLER(EXTI15_10_IRQHandler);   /* 40 */
+
+#define IRQ(n)  (16 + (n))   /* vector table index of interrupt position n */
+
+__attribute__((section(".isr_vector"), used))
+static void (* const vector_table[16 + 97])(void) =
+{
+    [0]  = (void (*)(void))&_estack,
+    [1]  = Reset_Handler,
+    [2]  = NMI_Handler,
+    [3]  = HardFault_Handler,
+    [4]  = MemManage_Handler,
+    [5]  = BusFault_Handler,
+    [6]  = UsageFault_Handler,
+    /* 7-10: reserved (0) */
+    [11] = SVC_Handler,
+    [12] = DebugMon_Handler,
+    /* 13: reserved (0) */
+    [14] = PendSV_Handler,
+    [15] = SysTick_Handler,
+
+    [IRQ(0)  ... IRQ(5)]  = Default_Handler,
+    [IRQ(6)]              = EXTI0_IRQHandler,
+    [IRQ(7)]              = EXTI1_IRQHandler,
+    [IRQ(8)]              = EXTI2_IRQHandler,
+    [IRQ(9)]              = EXTI3_IRQHandler,
+    [IRQ(10)]             = EXTI4_IRQHandler,
+    [IRQ(11) ... IRQ(22)] = Default_Handler,
+    [IRQ(23)]             = EXTI9_5_IRQHandler,
+    [IRQ(24) ... IRQ(39)] = Default_Handler,
+    [IRQ(40)]             = EXTI15_10_IRQHandler,
+    [IRQ(41) ... IRQ(96)] = Default_Handler,
+};
+
+void Reset_Handler(void)
+{
+    uint32_t *src = &_sidata;
+    uint32_t *dst = &_sdata;
+
+    while (dst < &_edata)            /* copy .data from flash to RAM */
+    {
+        *dst++ = *src++;
+    }
+
+    for (dst = &_sbss; dst < &_ebss; dst++)   /* clear .bss */
+    {
+        *dst = 0U;
+    }
+
+    main();
+
+    while (1)
+    {
+    }
+}
+
+void Default_Handler(void)
+{
+    /* An exception or interrupt without its own handler. Stop here for the debugger. */
+    while (1)
+    {
+    }
+}

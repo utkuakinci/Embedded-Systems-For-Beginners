@@ -55,3 +55,19 @@ jobs:
           echo "::notice title=First two vector table words (little-endian)::$words"
           syms=$(arm-none-eabi-nm -n "$elf" | grep -E ' (Reset_Handler|Default_Handler|main|delay|_estack|_sidata)$' | tr '\n' ';')
           echo "::notice title=Symbols::$syms"
+
+      - name: Check that interrupt 40 points to EXTI15_10_IRQHandler
+        run: |
+          elf=examples/04-button-interrupt/build/button_interrupt.elf
+          python3 - "$elf" <<'PY'
+          import subprocess, sys
+          elf = sys.argv[1]
+          out = subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".isr_vector", elf, "/dev/stdout"],
+                               capture_output=True, check=True).stdout
+          entry = int.from_bytes(out[0xE0:0xE4], "little")
+          syms = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
+          addr = next(int(l.split()[0], 16) for l in syms.splitlines() if l.endswith(" EXTI15_10_IRQHandler"))
+          print(f"::notice title=Vector 0xE0::entry=0x{entry:08X} EXTI15_10_IRQHandler=0x{addr:08X}")
+          if entry != (addr | 1):
+              sys.exit("Vector table entry 0xE0 does not point to EXTI15_10_IRQHandler")
+          PY
