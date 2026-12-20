@@ -43,6 +43,8 @@ WEAK_HANDLER(EXTI2_IRQHandler);       /*  8 */
 WEAK_HANDLER(EXTI3_IRQHandler);       /*  9 */
 WEAK_HANDLER(EXTI4_IRQHandler);       /* 10 */
 WEAK_HANDLER(EXTI9_5_IRQHandler);     /* 23 */
+WEAK_HANDLER(TIM2_IRQHandler);        /* 28 */
+WEAK_HANDLER(TIM3_IRQHandler);        /* 29 */
 WEAK_HANDLER(EXTI15_10_IRQHandler);   /* 40 */
 
 #define IRQ(n)  (16 + (n))   /* vector table index of interrupt position n */
@@ -72,7 +74,10 @@ static void (* const vector_table[16 + 97])(void) =
     [IRQ(10)]             = EXTI4_IRQHandler,
     [IRQ(11) ... IRQ(22)] = Default_Handler,
     [IRQ(23)]             = EXTI9_5_IRQHandler,
-    [IRQ(24) ... IRQ(39)] = Default_Handler,
+    [IRQ(24) ... IRQ(27)] = Default_Handler,
+    [IRQ(28)]             = TIM2_IRQHandler,
+    [IRQ(29)]             = TIM3_IRQHandler,
+    [IRQ(30) ... IRQ(39)] = Default_Handler,
     [IRQ(40)]             = EXTI15_10_IRQHandler,
     [IRQ(41) ... IRQ(96)] = Default_Handler,
 };
