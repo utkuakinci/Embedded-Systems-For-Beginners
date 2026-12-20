@@ -45,6 +45,7 @@ WEAK_HANDLER(EXTI4_IRQHandler);       /* 10 */
 WEAK_HANDLER(EXTI9_5_IRQHandler);     /* 23 */
 WEAK_HANDLER(TIM2_IRQHandler);        /* 28 */
 WEAK_HANDLER(TIM3_IRQHandler);        /* 29 */
+WEAK_HANDLER(USART2_IRQHandler);      /* 38 */
 WEAK_HANDLER(EXTI15_10_IRQHandler);   /* 40 */
 WEAK_HANDLER(TIM6_DAC_IRQHandler);    /* 54 */
 
@@ -78,7 +79,9 @@ static void (* const vector_table[16 + 97])(void) =
     [IRQ(24) ... IRQ(27)] = Default_Handler,
     [IRQ(28)]             = TIM2_IRQHandler,
     [IRQ(29)]             = TIM3_IRQHandler,
-    [IRQ(30) ... IRQ(39)] = Default_Handler,
+    [IRQ(30) ... IRQ(37)] = Default_Handler,
+    [IRQ(38)]             = USART2_IRQHandler,
+    [IRQ(39)]             = Default_Handler,
     [IRQ(40)]             = EXTI15_10_IRQHandler,
     [IRQ(41) ... IRQ(53)] = Default_Handler,
     [IRQ(54)]             = TIM6_DAC_IRQHandler,

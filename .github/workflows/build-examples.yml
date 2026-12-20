@@ -65,6 +65,7 @@ jobs:
               ("examples/04-button-interrupt/build/button_interrupt.elf", "EXTI15_10_IRQHandler", 0xE0),
               ("examples/05-timer-interrupt/build/timer_interrupt.elf", "TIM2_IRQHandler", 0xB0),
               ("examples/05-input-capture/build/input_capture.elf", "TIM3_IRQHandler", 0xB4),
+              ("examples/07-uart-echo/build/uart_echo.elf", "USART2_IRQHandler", 0xD8),
               ("examples/06-dac-sine/build/dac_sine.elf", "TIM6_DAC_IRQHandler", 0x118),
           ]
           failed = False
