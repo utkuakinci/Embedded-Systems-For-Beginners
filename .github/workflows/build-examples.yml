@@ -65,6 +65,7 @@ jobs:
               ("examples/04-button-interrupt/build/button_interrupt.elf", "EXTI15_10_IRQHandler", 0xE0),
               ("examples/05-timer-interrupt/build/timer_interrupt.elf", "TIM2_IRQHandler", 0xB0),
               ("examples/05-input-capture/build/input_capture.elf", "TIM3_IRQHandler", 0xB4),
+              ("examples/06-dac-sine/build/dac_sine.elf", "TIM6_DAC_IRQHandler", 0x118),
           ]
           failed = False
           for elf, name, offset in checks:
@@ -73,7 +74,7 @@ jobs:
               entry = int.from_bytes(out[offset:offset + 4], "little")
               syms = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
               addr = next(int(l.split()[0], 16) for l in syms.splitlines() if l.endswith(" " + name))
-              print(f"::notice title=Vector 0x{offset:02X}::entry=0x{entry:08X} {name}=0x{addr:08X}")
+              print(f"::notice title=Vector 0x{offset:03X}::entry=0x{entry:08X} {name}=0x{addr:08X}")
               if entry != (addr | 1):
                   print(f"::error::Vector table entry 0x{offset:02X} does not point to {name}")
                   failed = True
