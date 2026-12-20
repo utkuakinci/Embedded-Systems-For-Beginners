@@ -46,6 +46,7 @@ WEAK_HANDLER(EXTI9_5_IRQHandler);     /* 23 */
 WEAK_HANDLER(TIM2_IRQHandler);        /* 28 */
 WEAK_HANDLER(TIM3_IRQHandler);        /* 29 */
 WEAK_HANDLER(EXTI15_10_IRQHandler);   /* 40 */
+WEAK_HANDLER(TIM6_DAC_IRQHandler);    /* 54 */
 
 #define IRQ(n)  (16 + (n))   /* vector table index of interrupt position n */
 
@@ -79,7 +80,9 @@ static void (* const vector_table[16 + 97])(void) =
     [IRQ(29)]             = TIM3_IRQHandler,
     [IRQ(30) ... IRQ(39)] = Default_Handler,
     [IRQ(40)]             = EXTI15_10_IRQHandler,
-    [IRQ(41) ... IRQ(96)] = Default_Handler,
+    [IRQ(41) ... IRQ(53)] = Default_Handler,
+    [IRQ(54)]             = TIM6_DAC_IRQHandler,
+    [IRQ(55) ... IRQ(96)] = Default_Handler,
 };
 
 void Reset_Handler(void)
