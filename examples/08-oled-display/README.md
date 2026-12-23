@@ -36,7 +36,7 @@ Turn the potentiometer: the number and the bar follow. In the debugger, `frames_
 |---------|-----|
 | Nothing appears, `errors` rises | The module isn't at `0x3C`: change `OLED_ADDRESS` to `0x3D`. Run the [I2C scan example](../07-i2c-scan/README.md) to find out |
 | The picture is upside down | In `oled_init`, replace `0xA1` with `0xA0` and `0xC8` with `0xC0` |
-| Only every second line is drawn, or the picture is stretched | It is a 128 × 32 module: it needs `0xA8, 0x1F` and `0xDA, 0x02` |
+| The picture is garbled on a smaller module | It is probably a 128 × 32 module. Such modules usually need `0xA8, 0x1F` and `0xDA, 0x02` in `oled_init`, and `HEIGHT` set to 32. Check your module's documentation |
 
 ## Build and Flash
 
