@@ -14,7 +14,8 @@
 
 COMMON   = ../common
 BUILD    = build
-LDSCRIPT = $(COMMON)/linker.ld
+# An example may set LDSCRIPT to its own linker script (the bootloader examples do).
+LDSCRIPT ?= $(COMMON)/linker.ld
 ALLSRCS  = $(SRCS) $(COMMON)/startup.c
 
 CC       = arm-none-eabi-gcc
