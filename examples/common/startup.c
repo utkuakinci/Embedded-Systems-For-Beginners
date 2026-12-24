@@ -42,17 +42,21 @@ WEAK_HANDLER(PendSV_Handler);
 WEAK_HANDLER(SysTick_Handler);
 
 /* STM32F446 interrupts used in this guide (position in Table 38) */
+WEAK_HANDLER(RTC_WKUP_IRQHandler);    /*  3 */
 WEAK_HANDLER(EXTI0_IRQHandler);       /*  6 */
 WEAK_HANDLER(EXTI1_IRQHandler);       /*  7 */
 WEAK_HANDLER(EXTI2_IRQHandler);       /*  8 */
 WEAK_HANDLER(EXTI3_IRQHandler);       /*  9 */
 WEAK_HANDLER(EXTI4_IRQHandler);       /* 10 */
+WEAK_HANDLER(DMA1_Stream5_IRQHandler); /* 16 */
+WEAK_HANDLER(DMA1_Stream6_IRQHandler); /* 17 */
 WEAK_HANDLER(EXTI9_5_IRQHandler);     /* 23 */
 WEAK_HANDLER(TIM2_IRQHandler);        /* 28 */
 WEAK_HANDLER(TIM3_IRQHandler);        /* 29 */
 WEAK_HANDLER(USART2_IRQHandler);      /* 38 */
 WEAK_HANDLER(EXTI15_10_IRQHandler);   /* 40 */
 WEAK_HANDLER(TIM6_DAC_IRQHandler);    /* 54 */
+WEAK_HANDLER(DMA2_Stream0_IRQHandler); /* 56 */
 
 #define IRQ(n)  (16 + (n))   /* vector table index of interrupt position n */
 
@@ -73,13 +77,18 @@ static void (* const vector_table[16 + 97])(void) =
     [14] = PendSV_Handler,
     [15] = SysTick_Handler,
 
-    [IRQ(0)  ... IRQ(5)]  = Default_Handler,
+    [IRQ(0)  ... IRQ(2)]  = Default_Handler,
+    [IRQ(3)]              = RTC_WKUP_IRQHandler,
+    [IRQ(4)  ... IRQ(5)]  = Default_Handler,
     [IRQ(6)]              = EXTI0_IRQHandler,
     [IRQ(7)]              = EXTI1_IRQHandler,
     [IRQ(8)]              = EXTI2_IRQHandler,
     [IRQ(9)]              = EXTI3_IRQHandler,
     [IRQ(10)]             = EXTI4_IRQHandler,
-    [IRQ(11) ... IRQ(22)] = Default_Handler,
+    [IRQ(11) ... IRQ(15)] = Default_Handler,
+    [IRQ(16)]             = DMA1_Stream5_IRQHandler,
+    [IRQ(17)]             = DMA1_Stream6_IRQHandler,
+    [IRQ(18) ... IRQ(22)] = Default_Handler,
     [IRQ(23)]             = EXTI9_5_IRQHandler,
     [IRQ(24) ... IRQ(27)] = Default_Handler,
     [IRQ(28)]             = TIM2_IRQHandler,
@@ -90,7 +99,9 @@ static void (* const vector_table[16 + 97])(void) =
     [IRQ(40)]             = EXTI15_10_IRQHandler,
     [IRQ(41) ... IRQ(53)] = Default_Handler,
     [IRQ(54)]             = TIM6_DAC_IRQHandler,
-    [IRQ(55) ... IRQ(96)] = Default_Handler,
+    [IRQ(55)]             = Default_Handler,
+    [IRQ(56)]             = DMA2_Stream0_IRQHandler,
+    [IRQ(57) ... IRQ(96)] = Default_Handler,
 };
 
 void Reset_Handler(void)
