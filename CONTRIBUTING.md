@@ -30,9 +30,10 @@ If you find an error in a lesson, a broken code example, or a wrong wiring table
 
 1. **Fork** the repository and **clone** your fork:
    ```bash
-   git clone https://github.com/YOUR-USERNAME/Embedded-Systems-For-Beginners.git
+   git clone --recurse-submodules https://github.com/YOUR-USERNAME/Embedded-Systems-For-Beginners.git
    cd Embedded-Systems-For-Beginners
    ```
+   `--recurse-submodules` also fetches the FreeRTOS kernel used by the module 10 examples.
 2. **Create a branch** with a prefix such as `docs/`, `fix/`, `feat/`, or `chore/`:
    ```bash
    git checkout -b docs/pwm-lesson
