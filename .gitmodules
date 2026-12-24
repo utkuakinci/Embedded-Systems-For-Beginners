@@ -1,0 +1,3 @@
+[submodule "examples/freertos/kernel"]
+	path = examples/freertos/kernel
+	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
