@@ -93,6 +93,9 @@ jobs:
               ("examples/11-sleep-stop/build/sleep_stop.elf", "RTC_WKUP_IRQHandler", 0x4C),
               ("examples/11-sleep-stop/build/sleep_stop.elf", "EXTI15_10_IRQHandler", 0xE0),
               ("examples/11-bootloader-app/build/bootloader_app.elf", "SysTick_Handler", 0x3C),
+              ("examples/12-hardfault/build/hardfault.elf", "HardFault_Handler", 0x0C),
+              ("examples/12-gdb-practice/build/gdb_practice.elf", "SysTick_Handler", 0x3C),
+              ("examples/12-timing-pins/build/timing_pins.elf", "TIM2_IRQHandler", 0xB0),
           ]
           failed = False
           for elf, name, offset in checks:
@@ -162,3 +165,19 @@ jobs:
           fi
           python3 -m py_compile examples/11-bootloader/tools/upload.py
           echo "::notice title=upload.py::compiles"
+
+      - name: Report the debugging examples
+        run: |
+          set -e
+          for elf in examples/12-*/build/*.elf; do
+            sizes=$(arm-none-eabi-size "$elf" | tail -n 1 | awk '{print "text=" $1 " data=" $2 " bss=" $3}')
+            echo "::notice title=Debugging $elf::$sizes"
+          done
+          # addr2line turns an address into a function and a line, as the HardFault lesson does by hand
+          elf=examples/12-hardfault/build/hardfault.elf
+          addr=$(arm-none-eabi-nm "$elf" | awk '$3 == "fault_report" {print $1}')
+          where=$(arm-none-eabi-addr2line -f -e "$elf" "0x$addr" | tr '\n' ' ')
+          echo "::notice title=addr2line 0x$addr in hardfault.elf::$where"
+          # The GDB practice bug: blink_ms must sit right behind the 8-byte name
+          syms=$(arm-none-eabi-nm -S examples/12-gdb-practice/build/gdb_practice.elf | grep " settings$" || true)
+          echo "::notice title=settings in gdb_practice (address size type name)::${syms:-not found}"
