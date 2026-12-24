@@ -22,14 +22,14 @@ Optional: an LED with a 330 Ω resistor on **D12** (PA6), as in [GPIO Output](..
 Open a serial terminal at **115200 baud** and press reset (B2). Every 2 seconds:
 
 ```text
-uptime 4 s, free heap 11000 bytes
-  blink  : 380 bytes of stack never used
-  pulse  : 380 bytes of stack never used
-  monitor: 800 bytes of stack never used
-  hog    : 400 bytes of stack never used
+uptime 4 s, free heap ... bytes
+  blink  : ... bytes of stack never used
+  pulse  : ... bytes of stack never used
+  monitor: ... bytes of stack never used
+  hog    : ... bytes of stack never used
 ```
 
-The exact numbers depend on the compiler. Then **hold B1**:
+The numbers depend on the compiler and its options. Each task's stack is 512 bytes (`monitor`: 1024 bytes): the unused part shows how much room is left. Then **hold B1**:
 
 - Both LEDs freeze, and the terminal goes quiet: `hog` has the highest priority and never blocks, so no task with a lower priority gets the CPU.
 - Release B1: everything continues.
