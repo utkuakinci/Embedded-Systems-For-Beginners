@@ -30,7 +30,16 @@ jobs:
           for dir in examples/*/; do
             if [ -f "$dir/Makefile" ]; then
               echo "::group::Building $dir"
-              make -C "$dir"
+              if ! make -C "$dir" > build.log 2>&1; then
+                cat build.log
+                echo "::endgroup::"
+                # Show the compiler and linker errors as annotations, so they appear in the summary
+                grep -E "error|undefined reference" build.log | head -n 10 | while IFS= read -r line; do
+                  echo "::error title=Build failed in $dir::$line"
+                done
+                exit 1
+              fi
+              cat build.log
               echo "::endgroup::"
             fi
           done
