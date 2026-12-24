@@ -103,7 +103,7 @@ jobs:
             vtables=$(arm-none-eabi-nm -S -C "$elf" | grep -i "vtable" | tr '\n' ';')
             echo "::notice title=Vtables in $elf::${vtables:-none}"
           done
-          largest=$(arm-none-eabi-nm -S --size-sort examples/09-raii-guards/build/raii_guards.elf | tail -n 4 | awk '{print $4 "=" strtonum("0x" $2)}' | tr '\n' ';')
+          largest=$(arm-none-eabi-nm -S --size-sort examples/09-raii-guards/build/raii_guards.elf | tail -n 4 | while read -r addr size type name; do printf '%s=%d;' "$name" "$((16#$size))"; done)
           echo "::notice title=Largest functions in raii_guards (bytes)::$largest"
           elf=examples/09-led-class/build/led_class.elf
           init=$(arm-none-eabi-objdump -h "$elf" | awk '$2 == ".init_array" {print "size=0x" $3}')
