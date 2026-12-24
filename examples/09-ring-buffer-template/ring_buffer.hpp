@@ -59,7 +59,7 @@ public:
 private:
     static constexpr size_t mask = N - 1U;     // "& mask" is "% N" for a power of two
 
-    T               buffer_[N] = {};
+    T               buffer_[N];                // not cleared: a slot is always written before it is read
     volatile size_t head_ = 0U;                // written only by push()
     volatile size_t tail_ = 0U;                // written only by pop()
 };
