@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "examples/**"
+      - "projects/**"
       - ".github/workflows/build-examples.yml"
   pull_request:
     paths:
       - "examples/**"
+      - "projects/**"
       - ".github/workflows/build-examples.yml"
   workflow_dispatch:
 
@@ -26,10 +28,10 @@ jobs:
           sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi   # newlib: memcpy and memset for FreeRTOS
           arm-none-eabi-gcc --version
 
-      - name: Build every example
+      - name: Build every example and project
         run: |
           set -e
-          for dir in examples/*/; do
+          for dir in examples/*/ projects/*/; do
             if [ -f "$dir/Makefile" ]; then
               echo "::group::Building $dir"
               if ! make -C "$dir" > build.log 2>&1; then
