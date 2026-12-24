@@ -16,7 +16,7 @@
  * The frame has 8 pages of 128 bytes. Each byte is a column of 8 pixels,
  * bit 0 at the top (datasheet, 8.7).
  */
-static uint8_t buffer[1U + (OLED_WIDTH * OLED_HEIGHT / 8U)] = { CONTROL_DATA };
+static uint8_t buffer[1U + (OLED_WIDTH * OLED_HEIGHT / 8U)];   /* buffer[0] is set in oled_init() */
 static uint8_t *const frame = &buffer[1];
 
 /* 5 x 7 font for the characters ' ' (32) to 'Z' (90). Each glyph: 5 columns, bit 0 = top row. */
@@ -103,6 +103,10 @@ i2c_status_t oled_init(void)
         0xA6,             /* normal, not inverted */
         0xAF,             /* display on: after the charge pump is enabled */
     };
+
+    /* Set here, not with "= { CONTROL_DATA }": an initial value would put all
+       1025 bytes in .data, which costs 1 KB of flash for a copy of 1024 zeros. */
+    buffer[0] = CONTROL_DATA;
 
     return i2c_write(OLED_ADDRESS, init, sizeof(init));
 }
