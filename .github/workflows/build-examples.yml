@@ -80,6 +80,12 @@ jobs:
               ("examples/06-dac-sine/build/dac_sine.elf", "TIM6_DAC_IRQHandler", 0x118),
               ("examples/09-raii-guards/build/raii_guards.elf", "SysTick_Handler", 0x3C),
               ("examples/09-ring-buffer-template/build/ring_buffer_template.elf", "USART2_IRQHandler", 0xD8),
+              ("examples/10-tasks/build/rtos_tasks.elf", "SVC_Handler", 0x2C),
+              ("examples/10-tasks/build/rtos_tasks.elf", "PendSV_Handler", 0x38),
+              ("examples/10-tasks/build/rtos_tasks.elf", "SysTick_Handler", 0x3C),
+              ("examples/10-queue/build/rtos_queue.elf", "USART2_IRQHandler", 0xD8),
+              ("examples/10-semaphore/build/rtos_semaphore.elf", "EXTI15_10_IRQHandler", 0xE0),
+              ("examples/10-semaphore/build/rtos_semaphore.elf", "TIM2_IRQHandler", 0xB0),
           ]
           failed = False
           for elf, name, offset in checks:
@@ -110,3 +116,12 @@ jobs:
           elf=examples/09-led-class/build/led_class.elf
           init=$(arm-none-eabi-objdump -h "$elf" | awk '$2 == ".init_array" {print "size=0x" $3}')
           echo "::notice title=.init_array of led_class::${init:-missing}"
+
+      - name: Report the sizes of the FreeRTOS examples
+        run: |
+          for elf in examples/10-*/build/*.elf; do
+            sizes=$(arm-none-eabi-size "$elf" | tail -n 1 | awk '{print "text=" $1 " data=" $2 " bss=" $3}')
+            echo "::notice title=FreeRTOS $elf::$sizes"
+          done
+          heap=$(arm-none-eabi-nm -S examples/10-tasks/build/rtos_tasks.elf | grep " ucHeap$" | while read -r addr size type name; do printf '%d bytes' "$((16#$size))"; done)
+          echo "::notice title=FreeRTOS heap (ucHeap) in rtos_tasks::${heap:-not found}"
