@@ -98,6 +98,10 @@ jobs:
               ("examples/12-hardfault/build/hardfault.elf", "HardFault_Handler", 0x0C),
               ("examples/12-gdb-practice/build/gdb_practice.elf", "SysTick_Handler", 0x3C),
               ("examples/12-timing-pins/build/timing_pins.elf", "TIM2_IRQHandler", 0xB0),
+              ("projects/01-traffic-light/build/traffic_light.elf", "SysTick_Handler", 0x3C),
+              ("projects/01-traffic-light/build/traffic_light.elf", "EXTI15_10_IRQHandler", 0xE0),
+              ("projects/02-temperature-display/build/temperature_display.elf", "SysTick_Handler", 0x3C),
+              ("projects/03-motor-control/build/motor_control.elf", "SysTick_Handler", 0x3C),
           ]
           failed = False
           for elf, name, offset in checks:
@@ -183,3 +187,17 @@ jobs:
           # The GDB practice bug: blink_ms must sit right behind the 8-byte name
           syms=$(arm-none-eabi-nm -S examples/12-gdb-practice/build/gdb_practice.elf | grep " settings$" || true)
           echo "::notice title=settings in gdb_practice (address size type name)::${syms:-not found}"
+
+      - name: Report the projects
+        run: |
+          set -e
+          for elf in projects/*/build/*.elf; do
+            sizes=$(arm-none-eabi-size "$elf" | tail -n 1 | awk '{print "text=" $1 " data=" $2 " bss=" $3}')
+            echo "::notice title=Project $elf::$sizes"
+          done
+          # The temperature display reuses the module 08 drivers: their objects must be in its build
+          objs=$(ls projects/02-temperature-display/build/*.o | xargs -n 1 basename | tr '\n' ' ')
+          echo "::notice title=Objects of temperature_display::$objs"
+          # The OLED frame buffer with its control byte in front: 1 + 128 x 64 / 8 = 1025 bytes
+          buffer=$(arm-none-eabi-nm -S projects/02-temperature-display/build/temperature_display.elf | grep " buffer$" || true)
+          echo "::notice title=OLED buffer (address size type name)::${buffer:-not found}"
