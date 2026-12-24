@@ -86,6 +86,13 @@ jobs:
               ("examples/10-queue/build/rtos_queue.elf", "USART2_IRQHandler", 0xD8),
               ("examples/10-semaphore/build/rtos_semaphore.elf", "EXTI15_10_IRQHandler", 0xE0),
               ("examples/10-semaphore/build/rtos_semaphore.elf", "TIM2_IRQHandler", 0xB0),
+              ("examples/11-dma-adc/build/dma_adc.elf", "DMA2_Stream0_IRQHandler", 0x120),
+              ("examples/11-dma-uart/build/dma_uart.elf", "DMA1_Stream5_IRQHandler", 0x80),
+              ("examples/11-dma-uart/build/dma_uart.elf", "DMA1_Stream6_IRQHandler", 0x84),
+              ("examples/11-dma-uart/build/dma_uart.elf", "USART2_IRQHandler", 0xD8),
+              ("examples/11-sleep-stop/build/sleep_stop.elf", "RTC_WKUP_IRQHandler", 0x4C),
+              ("examples/11-sleep-stop/build/sleep_stop.elf", "EXTI15_10_IRQHandler", 0xE0),
+              ("examples/11-bootloader-app/build/bootloader_app.elf", "SysTick_Handler", 0x3C),
           ]
           failed = False
           for elf, name, offset in checks:
@@ -125,3 +132,33 @@ jobs:
           done
           heap=$(arm-none-eabi-nm -S examples/10-tasks/build/rtos_tasks.elf | grep " ucHeap$" | while read -r addr size type name; do printf '%d bytes' "$((16#$size))"; done)
           echo "::notice title=FreeRTOS heap (ucHeap) in rtos_tasks::${heap:-not found}"
+
+      - name: Report the sizes of the advanced examples
+        run: |
+          for elf in examples/11-*/build/*.elf; do
+            sizes=$(arm-none-eabi-size "$elf" | tail -n 1 | awk '{print "text=" $1 " data=" $2 " bss=" $3}')
+            echo "::notice title=Advanced $elf::$sizes"
+          done
+
+      - name: Check the bootloader layout
+        run: |
+          set -e
+          boot=examples/11-bootloader/build/bootloader.elf
+          app=examples/11-bootloader-app/build/bootloader_app.elf
+          # Where the linker put each vector table (VMA column of objdump -h)
+          boot_vec=$(arm-none-eabi-objdump -h "$boot" | awk '$2 == ".isr_vector" {print $4}')
+          app_vec=$(arm-none-eabi-objdump -h "$app" | awk '$2 == ".isr_vector" {print $4}')
+          # Flash used by the bootloader: text + data (the initial values of .data are in flash)
+          boot_flash=$(arm-none-eabi-size "$boot" | tail -n 1 | awk '{print $1 + $2}')
+          app_bin=$(stat -c %s examples/11-bootloader-app/build/bootloader_app.bin)
+          echo "::notice title=Bootloader layout::bootloader vectors at 0x$boot_vec, $boot_flash of 32768 bytes; application vectors at 0x$app_vec, .bin $app_bin bytes"
+          if [ "$boot_vec" != "08000000" ] || [ "$app_vec" != "08008000" ]; then
+            echo "::error::Wrong vector table address: bootloader 0x$boot_vec (want 08000000), application 0x$app_vec (want 08008000)"
+            exit 1
+          fi
+          if [ "$boot_flash" -gt 32768 ]; then
+            echo "::error::The bootloader is larger than sectors 0 and 1 (32 KB)"
+            exit 1
+          fi
+          python3 -m py_compile examples/11-bootloader/tools/upload.py
+          echo "::notice title=upload.py::compiles"
