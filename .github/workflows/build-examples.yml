@@ -17,11 +17,13 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v5
+        with:
+          submodules: true          # the FreeRTOS kernel in examples/freertos/kernel
 
       - name: Install the Arm GNU toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi   # newlib: memcpy and memset for FreeRTOS
           arm-none-eabi-gcc --version
 
       - name: Build every example
