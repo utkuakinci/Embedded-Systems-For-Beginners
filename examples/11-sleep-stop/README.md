@@ -34,7 +34,7 @@ The time between two lines is about 2 s, but not exactly: the LSI runs at 17 to 
 
 | Mode | What you should see |
 |------|---------------------|
-| Stop | a fraction of a milliamp (DS10693, Table 27: 0.15 mA typical with the low-power regulator, all oscillators off; the LSI and RTC add a little) |
+| Stop | a fraction of a milliamp (DS10693, Table 27: 0.12 mA typical with the low-power regulator and the flash in deep power-down, as in this program, all oscillators off. The LSI and RTC add a little) |
 | Sleep | several milliamps |
 | Awake, LD2 on | the most: the LED alone uses more than the MCU |
 
