@@ -12,7 +12,9 @@
 #   make flash  flash it with STM32CubeProgrammer
 #   make clean  delete the build folder
 
-COMMON   = ../common
+# A Makefile outside examples/ sets COMMON to the path of this folder, then
+# includes $(COMMON)/common.mk (the projects do).
+COMMON  ?= ../common
 BUILD    = build
 # An example may set LDSCRIPT to its own linker script (the bootloader examples do).
 LDSCRIPT ?= $(COMMON)/linker.ld
