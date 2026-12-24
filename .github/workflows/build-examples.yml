@@ -28,10 +28,10 @@ jobs:
           sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi   # newlib: memcpy and memset for FreeRTOS
           arm-none-eabi-gcc --version
 
-      - name: Build every example and project
+      - name: Build every example
         run: |
           set -e
-          for dir in examples/*/ projects/*/; do
+          for dir in examples/*/; do
             if [ -f "$dir/Makefile" ]; then
               echo "::group::Building $dir"
               if ! make -C "$dir" > build.log 2>&1; then
@@ -98,10 +98,6 @@ jobs:
               ("examples/12-hardfault/build/hardfault.elf", "HardFault_Handler", 0x0C),
               ("examples/12-gdb-practice/build/gdb_practice.elf", "SysTick_Handler", 0x3C),
               ("examples/12-timing-pins/build/timing_pins.elf", "TIM2_IRQHandler", 0xB0),
-              ("projects/01-traffic-light/build/traffic_light.elf", "SysTick_Handler", 0x3C),
-              ("projects/01-traffic-light/build/traffic_light.elf", "EXTI15_10_IRQHandler", 0xE0),
-              ("projects/02-temperature-display/build/temperature_display.elf", "SysTick_Handler", 0x3C),
-              ("projects/03-motor-control/build/motor_control.elf", "SysTick_Handler", 0x3C),
           ]
           failed = False
           for elf, name, offset in checks:
@@ -187,6 +183,62 @@ jobs:
           # The GDB practice bug: blink_ms must sit right behind the 8-byte name
           syms=$(arm-none-eabi-nm -S examples/12-gdb-practice/build/gdb_practice.elf | grep " settings$" || true)
           echo "::notice title=settings in gdb_practice (address size type name)::${syms:-not found}"
+
+  # The projects get their own job: GitHub shows at most 50 annotations per job,
+  # and the examples job already uses them all.
+  projects:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Install the Arm GNU toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+
+      - name: Build every project
+        run: |
+          set -e
+          for dir in projects/*/; do
+            if [ -f "$dir/Makefile" ]; then
+              echo "::group::Building $dir"
+              if ! make -C "$dir" > build.log 2>&1; then
+                cat build.log
+                echo "::endgroup::"
+                grep -E "error|undefined reference" build.log | head -n 10 | while IFS= read -r line; do
+                  echo "::error title=Build failed in $dir::$line"
+                done
+                exit 1
+              fi
+              cat build.log
+              echo "::endgroup::"
+            fi
+          done
+
+      - name: Check that the interrupt vectors point to the handlers
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          checks = [
+              ("projects/01-traffic-light/build/traffic_light.elf", "SysTick_Handler", 0x3C),
+              ("projects/01-traffic-light/build/traffic_light.elf", "EXTI15_10_IRQHandler", 0xE0),
+              ("projects/02-temperature-display/build/temperature_display.elf", "SysTick_Handler", 0x3C),
+              ("projects/03-motor-control/build/motor_control.elf", "SysTick_Handler", 0x3C),
+          ]
+          failed = False
+          for elf, name, offset in checks:
+              out = subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".isr_vector", elf, "/dev/stdout"],
+                                   capture_output=True, check=True).stdout
+              entry = int.from_bytes(out[offset:offset + 4], "little")
+              syms = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
+              addr = next(int(l.split()[0], 16) for l in syms.splitlines() if l.endswith(" " + name))
+              print(f"::notice title=Vector 0x{offset:03X} in {elf.split('/')[1]}::entry=0x{entry:08X} {name}=0x{addr:08X}")
+              if entry != (addr | 1):
+                  print(f"::error::Vector table entry 0x{offset:02X} does not point to {name} in {elf}")
+                  failed = True
+          sys.exit(1 if failed else 0)
+          PY
 
       - name: Report the projects
         run: |
