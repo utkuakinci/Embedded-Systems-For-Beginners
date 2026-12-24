@@ -22,14 +22,15 @@ CXX      = arm-none-eabi-g++
 OBJCOPY  = arm-none-eabi-objcopy
 SIZE     = arm-none-eabi-size
 
-CPU      = -mcpu=cortex-m4 -mthumb
-CFLAGS   = $(CPU) -std=c11 -Wall -Wextra -Og -g3 -ffunction-sections -fdata-sections
+# An example may set CPU, INCLUDES, and LDLIBS before including this file (FreeRTOS does).
+CPU     ?= -mcpu=cortex-m4 -mthumb
+CFLAGS   = $(CPU) -std=c11 -Wall -Wextra -Og -g3 -ffunction-sections -fdata-sections $(INCLUDES)
 CXXFLAGS = $(CPU) -std=c++17 -Wall -Wextra -Og -g3 -ffunction-sections -fdata-sections \
-           -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit
+           -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit $(INCLUDES)
 LDFLAGS  = $(CPU) -T $(LDSCRIPT) -nostdlib -Wl,--gc-sections -Wl,-Map=$(BUILD)/$(TARGET).map
 # libgcc: the compiler's helper functions, for example 64-bit division (__aeabi_uldivmod).
 # Not the C library: only the helpers a program really calls are linked in.
-LDLIBS   = -lgcc
+LDLIBS  ?= -lgcc
 
 OBJS     = $(addprefix $(BUILD)/,$(notdir $(patsubst %.cpp,%.o,$(ALLSRCS:.c=.o))))
 vpath %.c $(sort $(dir $(ALLSRCS)))

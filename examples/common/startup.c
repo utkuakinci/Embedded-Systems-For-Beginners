@@ -95,6 +95,14 @@ static void (* const vector_table[16 + 97])(void) =
 
 void Reset_Handler(void)
 {
+#if defined(__ARM_FP)
+    /* Built for the hardware FPU (-mfloat-abi=hard, as the FreeRTOS examples are):
+       allow access to coprocessors CP10 and CP11, the FPU, before any FPU instruction.
+       CPACR is at 0xE000ED88 (the same address FreeRTOS's ARM_CM4F port uses). */
+    *(volatile uint32_t *)0xE000ED88U |= (0xFU << 20);
+    __asm volatile ("dsb\n isb" ::: "memory");
+#endif
+
     uint32_t *src = &_sidata;
     uint32_t *dst = &_sdata;
 
