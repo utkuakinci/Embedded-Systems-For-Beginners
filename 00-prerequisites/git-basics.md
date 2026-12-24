@@ -227,9 +227,11 @@ $ git commit -m "Merge feat/slow"
 `git clone` downloads a repository with its full history. Try it with this guide:
 
 ```bash
-$ git clone https://github.com/utkuakinci/Embedded-Systems-For-Beginners.git
+$ git clone --recurse-submodules https://github.com/utkuakinci/Embedded-Systems-For-Beginners.git
 $ cd Embedded-Systems-For-Beginners
 ```
+
+`--recurse-submodules` also downloads the **submodules**: other repositories that this one includes at a fixed version. Here, that is the FreeRTOS kernel for [module 10](../10-rtos/README.md). If you cloned without it, fetch them afterwards with `git submodule update --init`.
 
 ### Publishing your own project
 
