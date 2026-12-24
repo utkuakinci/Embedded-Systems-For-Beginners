@@ -104,13 +104,20 @@ Drawing functions only change the **frame buffer**, 1024 bytes in RAM. Nothing a
 Each I2C transfer to the SSD1306 begins with a **control byte**: `0x00` means "commands follow", `0x40` means "picture data follows". The module 08 driver only has `i2c_write(address, data, length)`, which sends one array. So `oled.c` keeps the control byte in front of the picture, in the same array:
 
 ```c
-static uint8_t buffer[1U + 1024U] = { CONTROL_DATA };   /* buffer[0] = 0x40 */
-static uint8_t *const frame = &buffer[1];              /* the picture */
+static uint8_t buffer[1U + 1024U];               /* buffer[0] = 0x40, set in oled_init() */
+static uint8_t *const frame = &buffer[1];        /* the picture */
 
-i2c_write(OLED_ADDRESS, buffer, sizeof(buffer));       /* 0x40, then 1024 bytes */
+i2c_write(OLED_ADDRESS, buffer, sizeof(buffer)); /* 0x40, then 1024 bytes */
 ```
 
 No copy, no second function in the I2C driver. The command lists in `oled_init()` start with `0x00` for the same reason.
+
+> 💡 Why not `buffer[...] = { CONTROL_DATA }`? A variable with an initial value goes into `.data`, and the startup code copies its initial values from flash ([Startup Code & Linker Script](../../03-toolchain-and-setup/startup-and-linker-script.md)). For this array, that means 1025 bytes of flash, almost all zeros. The first version of this project did exactly that. Moving the assignment into `oled_init()` put the buffer into `.bss`, which costs no flash, and CI measured the difference:
+>
+> | Version | text | data | bss | Flash (text + data) |
+> |---------|------|------|-----|---------------------|
+> | `= { CONTROL_DATA }` | 3560 | 1036 | 280 | 4596 bytes |
+> | `buffer[0] = CONTROL_DATA;` in `oled_init()` | 3568 | 12 | 1308 | 3580 bytes |
 
 At 100 kHz, each byte takes 9 clock cycles (8 bits and the ACK), so the picture takes about (1 + 1025) × 9 / 100 000 ≈ **92 ms**. That is fine once per second. For faster updates, the I2C driver could run at 400 kHz: both chips allow it (TMP102 datasheet, section 6.3.2; SSD1306 datasheet, Table 13-6, clock cycle at least 2.5 µs).
 
