@@ -1,5 +1,6 @@
 /*
- * Shared linker script for the STM32F446RE examples (same as 03-blink-bare-metal).
+ * Shared linker script for the STM32F446RE examples. Like 03-blink-bare-metal, plus
+ * the .init_array and .ARM.exidx sections that C++ needs (module 09).
  * Flash: 512 KB at 0x08000000. SRAM: 128 KB (SRAM1 + SRAM2) at 0x20000000.
  */
 
@@ -28,6 +29,22 @@ SECTIONS
         *(.text*)
         *(.rodata*)
         . = ALIGN(4);
+    } > FLASH
+
+    /* C++: unwinding tables, created by some library code even without exceptions */
+    .ARM.exidx :
+    {
+        *(.ARM.exidx*)
+    } > FLASH
+
+    /* C++: constructors of global objects, called by Reset_Handler before main() */
+    .init_array :
+    {
+        . = ALIGN(4);
+        __init_array_start = .;
+        KEEP(*(SORT(.init_array.*)))
+        KEEP(*(.init_array))
+        __init_array_end = .;
     } > FLASH
 
     /* Initialised variables: live in RAM, initial values stored in flash */

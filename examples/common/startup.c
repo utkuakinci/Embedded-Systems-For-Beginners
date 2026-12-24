@@ -18,6 +18,11 @@ extern uint32_t _edata;
 extern uint32_t _sbss;
 extern uint32_t _ebss;
 
+/* C++: table of constructors for global objects (linker.ld). Empty in C programs. */
+typedef void (*init_function_t)(void);
+extern init_function_t __init_array_start[];
+extern init_function_t __init_array_end[];
+
 int main(void);
 
 void Reset_Handler(void);
@@ -101,6 +106,12 @@ void Reset_Handler(void)
     for (dst = &_sbss; dst < &_ebss; dst++)   /* clear .bss */
     {
         *dst = 0U;
+    }
+
+    /* Construct global C++ objects. Must come after .data and .bss are ready. */
+    for (init_function_t *f = __init_array_start; f < __init_array_end; f++)
+    {
+        (*f)();
     }
 
     main();

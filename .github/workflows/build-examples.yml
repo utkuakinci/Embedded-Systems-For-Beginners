@@ -30,7 +30,16 @@ jobs:
           for dir in examples/*/; do
             if [ -f "$dir/Makefile" ]; then
               echo "::group::Building $dir"
-              make -C "$dir"
+              if ! make -C "$dir" > build.log 2>&1; then
+                cat build.log
+                echo "::endgroup::"
+                # Show the compiler and linker errors as annotations, so they appear in the summary
+                grep -E "error|undefined reference" build.log | head -n 10 | while IFS= read -r line; do
+                  echo "::error title=Build failed in $dir::$line"
+                done
+                exit 1
+              fi
+              cat build.log
               echo "::endgroup::"
             fi
           done
@@ -67,6 +76,8 @@ jobs:
               ("examples/05-input-capture/build/input_capture.elf", "TIM3_IRQHandler", 0xB4),
               ("examples/07-uart-echo/build/uart_echo.elf", "USART2_IRQHandler", 0xD8),
               ("examples/06-dac-sine/build/dac_sine.elf", "TIM6_DAC_IRQHandler", 0x118),
+              ("examples/09-raii-guards/build/raii_guards.elf", "SysTick_Handler", 0x3C),
+              ("examples/09-ring-buffer-template/build/ring_buffer_template.elf", "USART2_IRQHandler", 0xD8),
           ]
           failed = False
           for elf, name, offset in checks:
@@ -81,3 +92,19 @@ jobs:
                   failed = True
           sys.exit(1 if failed else 0)
           PY
+
+      - name: Compare the sizes of the C++ examples
+        run: |
+          for elf in examples/09-*/build/*.elf; do
+            sizes=$(arm-none-eabi-size "$elf" | tail -n 1 | awk '{print "text=" $1 " data=" $2 " bss=" $3}')
+            echo "::notice title=C++ $elf::$sizes"
+          done
+          for elf in examples/09-cost-plain/build/cost_plain.elf examples/09-cost-virtual/build/cost_virtual.elf; do
+            vtables=$(arm-none-eabi-nm -S -C "$elf" | grep -i "vtable" | tr '\n' ';')
+            echo "::notice title=Vtables in $elf::${vtables:-none}"
+          done
+          largest=$(arm-none-eabi-nm -S --size-sort examples/09-raii-guards/build/raii_guards.elf | tail -n 4 | while read -r addr size type name; do printf '%s=%d;' "$name" "$((16#$size))"; done)
+          echo "::notice title=Largest functions in raii_guards (bytes)::$largest"
+          elf=examples/09-led-class/build/led_class.elf
+          init=$(arm-none-eabi-objdump -h "$elf" | awk '$2 == ".init_array" {print "size=0x" $3}')
+          echo "::notice title=.init_array of led_class::${init:-missing}"
